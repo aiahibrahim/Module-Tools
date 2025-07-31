@@ -4,8 +4,8 @@ import { promises as fs } from "node:fs";
 
 program
   .name("cat")
-  .description("Prints file contents to the terminal")
-  .option("-n", "number all output lines")
+  .description("Prints file contents with optional line numbering")
+  .option("-b", "number non-empty lines")
   .argument("<files...>", "Files to print");
 
 program.parse();
@@ -21,10 +21,17 @@ if (files.length < 1) {
 async function printFileContent(filename) {
   try {
     const content = await fs.readFile(filename, "utf-8");
-    if (opts.n) {
-      const lines = content.split("\n");
-      for (let i = 0; i < lines.length; i++) {
-        console.log(`${(i + 1).toString().padStart(6, " ")}\t${lines[i]}`);
+    const lines = content.split("\n");
+
+    if (opts.b) {
+      let lineNumber = 1;
+      for (const line of lines) {
+        if (line.trim() !== "") {
+          console.log(`${lineNumber.toString().padStart(6, " ")}\t${line}`);
+          lineNumber++;
+        } else {
+          console.log("");
+        }
       }
     } else {
       process.stdout.write(content);
